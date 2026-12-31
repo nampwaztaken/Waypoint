@@ -35,4 +35,6 @@ Connect the iPhone, press **Prepare iPhone**, pick a spot and press **Set locati
 Use it only on devices you own or are allowed to test. Faking your location can break the terms of games and other apps and get accounts banned.
 
 ## Credits and licence
-GPL-3.0-or-later. Built on [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), [pywebview](https://pywebview.flowrl.com) and [Leaflet](https://leafletjs.com). Map tiles © Esri; search by OpenStreetMap Nominatim. Each service has its own usage terms. Waypoint is not affiliated with Apple or GeoPort.
+GPL-3.0-or-later. Built on [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), [pywebview](https://pywebview.flowrl.com) and [Leaflet](https://leafletjs.com). Map tiles © Esri; search by OpenStreetMap Nominatim. Each service has its own usage terms. Waypoint is not affiliated with Apple.
+
+<img width="400" height="280" alt="e7e350bb8ef2de1a64711fd5a93aaee3519bb873" src="https://github.com/user-attachments/assets/4fef1635-6c5b-4c64-8be9-295e60372553" />
