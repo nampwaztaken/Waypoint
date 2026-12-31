@@ -1,2 +1,4 @@
 pymobiledevice3==11.85.0
-pywebview>=5,<7
+pywebview>=5,<7; sys_platform == "darwin"
+# Newer cryptography releases have no ready-made Intel Mac build
+cryptography==48.0.1; sys_platform == "darwin" and platform_machine == "x86_64"

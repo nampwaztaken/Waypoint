@@ -6,15 +6,21 @@ A Mac app for setting a test location on your own iPhone, for app development an
 Click-to-set location, place search, saved spots, GPX route playback, and restoring the real location.
 
 ## Requirements
-- Apple Silicon Mac
+- Apple Silicon or Intel Mac (each needs its own build), or Linux (experimental, runs in the browser, needs `usbmuxd`)
 - iPhone connected by USB, trusted, with Developer Mode on
 - Internet connection for the map, search and device preparation
 
 ## Build
 ```sh
-sh build.sh
+sh build.sh          # this Mac's chip
+sh build.sh x86_64   # Intel (on Apple Silicon this needs Rosetta)
 ```
-The app is created in `dist/`. It is not signed or notarised, so macOS asks you to allow it under System Settings → Privacy & Security.
+Each build creates `dist/Waypoint-<chip>.dmg`. It is not signed or notarised, so macOS asks you to allow it under System Settings → Privacy & Security.
+
+## Linux
+```sh
+sh run-linux.sh
+```
 
 ## Run from source
 ```sh

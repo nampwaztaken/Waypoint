@@ -88,6 +88,15 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    if sys.platform != "darwin":  # Linux: use the browser
+        import webbrowser
+        url = f"http://127.0.0.1:{PORT}"
+        print(f"Waypoint is running at {url}  (Ctrl+C to quit)")
+        webbrowser.open(url)
+        try: server.serve_forever()
+        except KeyboardInterrupt: pass
+        finally: end_session()
+        sys.exit()
     import webview  # native macOS window
     threading.Thread(target=server.serve_forever, daemon=True).start()
     webview.create_window("Waypoint", f"http://127.0.0.1:{PORT}", width=1100, height=750, min_size=(800, 600))
