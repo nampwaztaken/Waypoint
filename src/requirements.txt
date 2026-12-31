@@ -1,0 +1,2 @@
+pymobiledevice3==11.85.0
+pywebview>=5,<7

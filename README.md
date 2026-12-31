@@ -1,0 +1,32 @@
+# Waypoint
+
+A Mac app for setting a test location on your own iPhone, for app development and testing.
+
+## Features
+Click-to-set location, place search, saved spots, GPX route playback, and restoring the real location.
+
+## Requirements
+- Apple Silicon Mac
+- iPhone connected by USB, trusted, with Developer Mode on
+- Internet connection for the map, search and device preparation
+
+## Build
+```sh
+sh build.sh
+```
+The app is created in `dist/`. It is not signed or notarised, so macOS asks you to allow it under System Settings → Privacy & Security.
+
+## Run from source
+```sh
+python3 -m venv venv && venv/bin/pip install -r src/requirements.txt
+venv/bin/python src/waypoint.py
+```
+
+## Use
+Connect the iPhone, press **Prepare iPhone**, pick a spot and press **Set location**. Press **Restore real location** when you finish.
+
+## Responsible use
+Use it only on devices you own or are allowed to test. Faking your location can break the terms of games and other apps and get accounts banned.
+
+## Credits and licence
+GPL-3.0-or-later. Built on [pymobiledevice3](https://github.com/doronz88/pymobiledevice3), [pywebview](https://pywebview.flowrl.com) and [Leaflet](https://leafletjs.com). Map tiles © Esri; search by OpenStreetMap Nominatim. Each service has its own usage terms. Waypoint is not affiliated with Apple or GeoPort.

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Waypoint</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+body{margin:0;height:100vh;font:15px/1.4 "Avenir Next",system-ui,sans-serif;color:#1d2440}
+#map{height:100%}.panel{position:fixed;z-index:1000;background:#fff;border:2px solid #1d2440;border-radius:14px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#top{top:12px;left:60px;right:12px}#dock{bottom:24px;left:12px;right:12px}
+button,input,select{font:inherit;padding:9px 12px;border:1px solid #9aa0b8;border-radius:8px;background:#fff;color:inherit}
+button{cursor:pointer}#go{background:#3b4cca;color:#fff;border-color:#3b4cca;font-weight:700}
+#coords{font-size:19px;font-variant-numeric:tabular-nums;margin-right:auto}#status{width:100%;max-height:6em;overflow:auto;white-space:pre-wrap}
+:focus-visible{outline:3px solid #ff9f1c}
+</style></head><body><div id="map"></div>
+<div class="panel" id="top"><select id="dev" aria-label="iPhone"></select><button id="refresh">Refresh</button><button id="prepare">Prepare iPhone</button><button id="devmode">Enable Developer Mode</button>
+<input id="q" type="search" placeholder="Search for a location, then press Enter" aria-label="Search for a location" style="flex:1;min-width:260px;border:2px solid #3b4cca"><button id="find">Search</button><div id="results" style="order:9;width:100%;max-height:40vh;overflow:auto"></div><select id="saved" aria-label="Saved places"></select></div>
+<div class="panel" id="dock"><div id="status" role="status"></div><span id="coords">Click the map to pick a spot</span>
+<input id="name" placeholder="Name this spot" aria-label="Name this spot"><button id="save">Save spot</button><label>GPX route <input type="file" id="gpx" accept=".gpx"></label><button id="stop">Restore real location</button><button id="go">Set location</button></div>
+<script>
+const $=id=>document.getElementById(id),say=t=>$('status').textContent=t;
+const map=L.map('map').setView([1.3521,103.8198],12);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
+let pin,spot;
+function pick(lat,lng,pan){spot={lat,lng};pin?pin.setLatLng(spot):pin=L.circleMarker(spot,{radius:10,color:'#3b4cca'}).addTo(map);$('coords').textContent=lat.toFixed(5)+', '+lng.toFixed(5);if(pan)map.setView(spot,15)}
+map.on('click',e=>{const p=e.latlng.wrap();pick(p.lat,p.lng)});
+async function call(name,body={}){const r=await fetch('/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw new Error(d.error);return d}
+const udid=()=>{if(!$('dev').value)throw new Error('No iPhone found. Plug it in, unlock it, tap Trust, then press Refresh.');return $('dev').value};
+function on(id,busy,fn,ev='click'){$(id).addEventListener(ev,async()=>{const b=$(id);b.disabled=true;say(busy);try{say(await fn())}catch(e){say(e.message)}b.disabled=false})}
+async function list(){const d=await call('devices');$('dev').replaceChildren(...d.map(x=>new Option(`${x.DeviceName}, iOS ${x.ProductVersion}`,x.Identifier)));udid();return 'Ready. Press Prepare iPhone once, then set a location.'}
+on('refresh','Looking for your iPhone…',list);
+on('prepare','Preparing, this can take a few minutes…',async()=>{await call('prepare',{udid:udid()});return 'iPhone is ready.'});
+on('devmode','Turning on Developer Mode…',async()=>{await call('devmode',{udid:udid()});return 'Done. Follow any prompt on the iPhone.'});
+on('go','Setting location…',async()=>{if(!spot)throw new Error('Click the map to pick a spot first.');await call('set',{udid:udid(),...spot});return 'Location set. Keep Waypoint running.'});
+on('stop','Restoring…',async()=>{await call('stop',{udid:udid()});return 'Real location restored.'});
+on('gpx','Starting route…',async()=>{const f=$('gpx').files[0];if(!f)return '';await call('play',{udid:udid(),gpx:await f.text()});$('gpx').value='';return 'Route playing.'},'change');
+on('find','Searching…',async()=>{const q=$('q').value.trim();$('results').replaceChildren();if(!q)return 'Type a place name first.';
+const r=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=en&q='+encodeURIComponent(q))).json();if(!r.length)throw new Error('No place found. Try a fuller name.');
+$('results').replaceChildren(...r.map(x=>{const b=document.createElement('button');b.textContent=x.display_name;b.style.cssText='display:block;width:100%;text-align:left;margin-top:4px';b.onclick=()=>{pick(+x.lat,+x.lon,true);$('results').replaceChildren()};return b}));return 'Choose a result.'});
+$('q').onkeydown=e=>{if(e.key==='Enter')$('find').click()};
+let saved=[];try{saved=JSON.parse(localStorage.saved||'[]')}catch{}
+function draw(){$('saved').replaceChildren(new Option('Saved places',''),...saved.map((p,i)=>new Option(p.name,i)))}
+$('saved').onchange=()=>{const p=saved[$('saved').value];if(p&&$('saved').value!=='')pick(p.lat,p.lng,true)};
+$('save').onclick=()=>{if(!spot)return say('Pick a spot first.');const name=$('name').value.trim();if(!name)return say('Type a name for this spot first.');{saved.push({name,...spot});localStorage.saved=JSON.stringify(saved);draw();$('name').value='';say('Spot saved.')}};
+draw();$('refresh').click();
+</script></body></html>
